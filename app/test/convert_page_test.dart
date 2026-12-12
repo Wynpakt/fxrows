@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fxrows/data/rates/rate_snapshot.dart';
 import 'package:fxrows/data/rates/rates_provider.dart';
@@ -6,6 +5,7 @@ import 'package:fxrows/data/rates/rates_repository.dart';
 import 'package:fxrows/features/convert/convert_controller.dart';
 import 'package:fxrows/features/convert/convert_page.dart';
 import 'package:fxrows/features/settings/app_settings.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeRepo extends RatesRepository {
