@@ -11,14 +11,13 @@ import 'rates_provider.dart';
 
 class RatesRepository {
   RatesRepository({
-    http.Client? client,
+    this.client,
     RateSnapshotCache? cache,
     DateTime Function()? clock,
-  })  : _client = client,
-        _cache = cache ?? RateSnapshotCache(),
-        _clock = clock ?? DateTime.now;
+  }) : _cache = cache ?? RateSnapshotCache(),
+       _clock = clock ?? DateTime.now;
 
-  final http.Client? _client;
+  final http.Client? client;
   final RateSnapshotCache _cache;
   final DateTime Function() _clock;
 
@@ -37,42 +36,41 @@ class RatesRepository {
     final now = _clock().toUtc();
     final needsNetwork = switch (providerId) {
       RatesProviderId.frankfurter => shouldRefreshDailyRates(
-          cached: cached,
-          nowUtc: now,
-          force: forceRefresh,
-        ),
+        cached: cached,
+        nowUtc: now,
+        force: forceRefresh,
+      ),
       RatesProviderId.ecbDirect => shouldRefreshEcb(
-          cached: cached,
-          nowUtc: now,
-          force: forceRefresh,
-        ),
+        cached: cached,
+        nowUtc: now,
+        force: forceRefresh,
+      ),
       RatesProviderId.exchangeRateApi ||
-      RatesProviderId.openExchangeRates =>
-        shouldRefreshThrottled(
-          cached: cached,
-          nowUtc: now,
-          force: forceRefresh,
-        ),
+      RatesProviderId.openExchangeRates => shouldRefreshThrottled(
+        cached: cached,
+        nowUtc: now,
+        force: forceRefresh,
+      ),
     };
 
     if (!needsNetwork && cached != null) {
       return cached;
     }
 
-    final owned = _client == null;
-    final client = _client ?? http.Client();
+    final owned = client == null;
+    final httpClient = client ?? http.Client();
     try {
       final provider = switch (providerId) {
-        RatesProviderId.frankfurter => FrankfurterProvider(client: client),
-        RatesProviderId.ecbDirect => EcbDirectProvider(client: client),
+        RatesProviderId.frankfurter => FrankfurterProvider(client: httpClient),
+        RatesProviderId.ecbDirect => EcbDirectProvider(client: httpClient),
         RatesProviderId.exchangeRateApi => ExchangeRateApiProvider(
-            apiKey: exchangeRateApiKey ?? '',
-            client: client,
-          ),
+          apiKey: exchangeRateApiKey ?? '',
+          client: httpClient,
+        ),
         RatesProviderId.openExchangeRates => OpenExchangeRatesProvider(
-            appId: openExchangeRatesAppId ?? '',
-            client: client,
-          ),
+          appId: openExchangeRatesAppId ?? '',
+          client: httpClient,
+        ),
       };
       final next = await provider.fetchLatest();
       await _cache.save(providerId, next);
@@ -83,7 +81,7 @@ class RatesRepository {
       if (cached != null) return cached;
       rethrow;
     } finally {
-      if (owned) client.close();
+      if (owned) httpClient.close();
     }
   }
 }

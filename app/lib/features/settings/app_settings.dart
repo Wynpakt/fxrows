@@ -7,18 +7,16 @@ import '../../data/rates/rates_provider.dart';
 
 class AppSettings {
   AppSettings({
-    SharedPreferences? prefs,
+    SharedPreferences? this._prefs,
     FlutterSecureStorage? secure,
-    Map<String, String>? secureMemory,
-  }) : _prefs = prefs,
-       _secure = secure ?? const FlutterSecureStorage(),
-       _secureMemory = secureMemory;
+    this.secureMemory,
+  }) : _secure = secure ?? const FlutterSecureStorage();
 
   SharedPreferences? _prefs;
   final FlutterSecureStorage _secure;
 
   /// When non-null (tests), keys are stored here instead of platform secure storage.
-  final Map<String, String>? _secureMemory;
+  final Map<String, String>? secureMemory;
 
   static const _kProvider = 'provider_id';
   static const _kCurrencies = 'visible_currencies';
@@ -138,16 +136,16 @@ class AppSettings {
   }
 
   Future<String?> exchangeRateApiKey() async {
-    if (_secureMemory != null) return _secureMemory[_kApiKey];
+    if (secureMemory != null) return secureMemory[_kApiKey];
     return _secure.read(key: _kApiKey);
   }
 
   Future<void> setExchangeRateApiKey(String? key) async {
-    if (_secureMemory != null) {
+    if (secureMemory != null) {
       if (key == null || key.trim().isEmpty) {
-        _secureMemory.remove(_kApiKey);
+        secureMemory.remove(_kApiKey);
       } else {
-        _secureMemory[_kApiKey] = key.trim();
+        secureMemory[_kApiKey] = key.trim();
       }
       return;
     }
@@ -159,16 +157,16 @@ class AppSettings {
   }
 
   Future<String?> openExchangeRatesAppId() async {
-    if (_secureMemory != null) return _secureMemory[_kOerAppId];
+    if (secureMemory != null) return secureMemory[_kOerAppId];
     return _secure.read(key: _kOerAppId);
   }
 
   Future<void> setOpenExchangeRatesAppId(String? appId) async {
-    if (_secureMemory != null) {
+    if (secureMemory != null) {
       if (appId == null || appId.trim().isEmpty) {
-        _secureMemory.remove(_kOerAppId);
+        secureMemory.remove(_kOerAppId);
       } else {
-        _secureMemory[_kOerAppId] = appId.trim();
+        secureMemory[_kOerAppId] = appId.trim();
       }
       return;
     }

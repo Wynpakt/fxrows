@@ -7,7 +7,7 @@ import 'rates_provider.dart';
 
 /// Persists the last successful [RateSnapshot] per provider for offline use.
 class RateSnapshotCache {
-  RateSnapshotCache({SharedPreferences? prefs}) : _prefs = prefs;
+  RateSnapshotCache({SharedPreferences? this._prefs});
 
   SharedPreferences? _prefs;
 
