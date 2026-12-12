@@ -5,11 +5,12 @@ version: 0.1.0+1
 license: MIT
 
 environment:
-  sdk: ^3.11.5
+  sdk: ^3.13.0
 
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.13.0
   cupertino_icons: ^1.0.8
   http: ^1.4.0
   flutter_secure_storage: ^9.2.4

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Brand seed: deep forest green (see DESIGN.md).
 const Color kFxrowsSeed = Color(0xFF1B4D3E);
