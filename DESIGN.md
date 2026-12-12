@@ -46,7 +46,9 @@ slightly stronger surface tint. Card radius ≤12.
 ## Components
 
 - **Currency row:** drag handle (reorder) + code (semibold) + borderless amount
-  field + optional actions; order persists on device
+  field + optional edit for a custom rate. Swipe the row either way to remove it
+  when more than two currencies are visible. Order persists on device
+- **Add currency:** search by ISO code, English currency name, or country
 - **FAB:** add currency (primary)
 - **Error banner:** dismissible MaterialBanner + Retry; human copy only
 - **Status strip:** one compact line (source · as-of · count); legal detail in Settings

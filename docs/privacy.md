@@ -1,6 +1,6 @@
 # Privacy Policy — fxrows
 
-**Last updated:** 2026-07-30  
+**Last updated:** 2026-12-12  
 **Developer:** wynpakt  
 **App package:** `com.wynpakt.fxrows`  
 **Contact (privacy):** [privacy@wynpakt.com](mailto:privacy@wynpakt.com)  
@@ -26,6 +26,7 @@ fxrows converts amounts across multiple currencies on your device. Default excha
 | Data | Where stored | Purpose |
 |------|----------------|---------|
 | Selected currencies, amounts, preferences | Local app storage (`SharedPreferences`) | App functionality |
+| Mobile-network country code (Android) | Read on device; the last code and a flag to keep a removed currency hidden stay in local app storage | Show the currency of the current cellular network. Not GPS. Not uploaded |
 | Cached exchange-rate snapshot | Local app storage | Offline conversion |
 | Optional API keys / App IDs (BYO providers) | Platform secure storage | Call third-party rate APIs **from your device only** |
 
@@ -44,6 +45,8 @@ Fonts (IBM Plex) are bundled in the app binary and are not downloaded at runtime
 ### Permissions
 
 Android: **Internet** — required to download exchange rates.
+
+On Android the app also reads the **mobile-network country** (the ISO code from the cellular radio’s mobile country code, not GPS and not a location permission) to show that country’s currency. The code stays on the device. iOS does not provide this signal, so that automatic row is Android-only.
 
 ### Children’s privacy
 

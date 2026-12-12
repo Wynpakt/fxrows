@@ -14,6 +14,13 @@ this file for the current product and technical baseline.
   others (cross-rate via provider base, typically EUR).
 - Inline calculator in amount fields: `+ - * /` and parentheses; comma as decimal
   separator is OK.
+- Currency search matches the ISO code, the English currency name, or an
+  English country name.
+- **Android network currency:** `TelephonyManager.getNetworkCountryIso` (MCC of
+  the registered mobile network, not GPS and not the SIM home country). That
+  currency is inserted second. Removing it sticks until the network country
+  changes. iOS does not expose this; there is no locale or GPS fallback.
+- Rows are removed by swiping either way. At least two currencies stay.
 - **Default rates:** [Frankfurter](https://frankfurter.dev/) v2 (aggregated
   central-bank rates) **from the device**, local cache, refresh ~1×/day;
   attribution + disclaimer. Public API may sit behind Cloudflare. No user key.

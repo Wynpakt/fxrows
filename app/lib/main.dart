@@ -6,6 +6,7 @@ import 'features/convert/convert_controller.dart';
 import 'features/convert/convert_page.dart';
 import 'features/settings/app_settings.dart';
 import 'features/settings/settings_page.dart';
+import 'platform/network_country.dart';
 import 'theme/app_theme.dart';
 
 void main() {
@@ -22,8 +23,9 @@ class FxrowsApp extends StatefulWidget {
 
 class _FxrowsAppState extends State<FxrowsApp> {
   final AppSettings _settings = AppSettings();
-  late final ConvertController _controller =
-      ConvertController(settings: _settings);
+  late final ConvertController _controller = ConvertController(
+    settings: _settings,
+  );
   bool _ready = false;
 
   @override
@@ -37,6 +39,13 @@ class _FxrowsAppState extends State<FxrowsApp> {
     if (!mounted) return;
     setState(() => _ready = true);
     unawaited(_controller.refreshRates(force: false));
+    unawaited(_showNetworkCurrency());
+  }
+
+  Future<void> _showNetworkCurrency() async {
+    final iso = await const PlatformNetworkCountry().read();
+    if (!mounted) return;
+    await _controller.applyNetworkCountry(iso);
   }
 
   @override
@@ -54,13 +63,11 @@ class _FxrowsAppState extends State<FxrowsApp> {
       routes: {
         '/': (_) => _ready
             ? ConvertPage(controller: _controller)
-            : const Scaffold(
-                body: Center(child: CircularProgressIndicator()),
-              ),
+            : const Scaffold(body: Center(child: CircularProgressIndicator())),
         '/settings': (_) => SettingsPage(
-              settings: _settings,
-              onChanged: () => _controller.refreshRates(force: false),
-            ),
+          settings: _settings,
+          onChanged: () => _controller.refreshRates(force: false),
+        ),
       },
     );
   }
