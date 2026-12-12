@@ -23,8 +23,11 @@ const currencyCatalog = <String, CurrencyMeta>{
   'ARS': CurrencyMeta('Argentine peso', ['Argentina']),
   'AUD': CurrencyMeta('Australian dollar', [
     'Australia',
+    'Christmas Island',
+    'Cocos (Keeling) Islands',
     'Kiribati',
     'Nauru',
+    'Norfolk Island',
     'Tuvalu',
   ]),
   'AWG': CurrencyMeta('Aruban florin', ['Aruba']),
@@ -47,20 +50,24 @@ const currencyCatalog = <String, CurrencyMeta>{
   'BYN': CurrencyMeta('Belarusian ruble', ['Belarus']),
   'BZD': CurrencyMeta('Belize dollar', ['Belize']),
   'CAD': CurrencyMeta('Canadian dollar', ['Canada']),
-  'CDF': CurrencyMeta('Congolese franc', ['Democratic Republic of the Congo']),
+  'CDF': CurrencyMeta('Congolese franc', [
+    'Democratic Republic of the Congo',
+    'DR Congo',
+  ]),
   'CHF': CurrencyMeta('Swiss franc', ['Switzerland', 'Liechtenstein']),
   'CLP': CurrencyMeta('Chilean peso', ['Chile']),
   'CNY': CurrencyMeta('Chinese yuan', ['China']),
   'COP': CurrencyMeta('Colombian peso', ['Colombia']),
   'CRC': CurrencyMeta('Costa Rican colon', ['Costa Rica']),
   'CUP': CurrencyMeta('Cuban peso', ['Cuba']),
-  'CVE': CurrencyMeta('Cape Verdean escudo', ['Cabo Verde']),
+  'CVE': CurrencyMeta('Cape Verdean escudo', ['Cabo Verde', 'Cape Verde']),
   'CZK': CurrencyMeta('Czech koruna', ['Czechia', 'Czech Republic']),
   'DJF': CurrencyMeta('Djiboutian franc', ['Djibouti']),
   'DKK': CurrencyMeta('Danish krone', [
     'Denmark',
     'Greenland',
     'Faroe Islands',
+    'Faeroe Islands',
   ]),
   'DOP': CurrencyMeta('Dominican peso', ['Dominican Republic']),
   'DZD': CurrencyMeta('Algerian dinar', ['Algeria']),
@@ -68,6 +75,7 @@ const currencyCatalog = <String, CurrencyMeta>{
   'ERN': CurrencyMeta('Eritrean nakfa', ['Eritrea']),
   'ETB': CurrencyMeta('Ethiopian birr', ['Ethiopia']),
   'EUR': CurrencyMeta('Euro', [
+    'Aland Islands',
     'Andorra',
     'Austria',
     'Belgium',
@@ -77,8 +85,11 @@ const currencyCatalog = <String, CurrencyMeta>{
     'Estonia',
     'Finland',
     'France',
+    'French Guiana',
+    'French Southern and Antarctic Lands',
     'Germany',
     'Greece',
+    'Guadeloupe',
     'Holland',
     'Ireland',
     'Italy',
@@ -87,10 +98,16 @@ const currencyCatalog = <String, CurrencyMeta>{
     'Lithuania',
     'Luxembourg',
     'Malta',
+    'Martinique',
+    'Mayotte',
     'Monaco',
     'Montenegro',
     'Netherlands',
     'Portugal',
+    'Reunion',
+    'Saint Barthelemy',
+    'Saint Martin',
+    'Saint Pierre and Miquelon',
     'San Marino',
     'Slovakia',
     'Slovenia',
@@ -106,6 +123,10 @@ const currencyCatalog = <String, CurrencyMeta>{
     'England',
     'Scotland',
     'Wales',
+    'Northern Ireland',
+    'Guernsey',
+    'Isle of Man',
+    'Jersey',
   ]),
   'GEL': CurrencyMeta('Georgian lari', ['Georgia']),
   'GHS': CurrencyMeta('Ghanaian cedi', ['Ghana']),
@@ -120,7 +141,7 @@ const currencyCatalog = <String, CurrencyMeta>{
   'HTG': CurrencyMeta('Haitian gourde', ['Haiti']),
   'HUF': CurrencyMeta('Hungarian forint', ['Hungary']),
   'IDR': CurrencyMeta('Indonesian rupiah', ['Indonesia']),
-  'ILS': CurrencyMeta('Israeli new shekel', ['Israel']),
+  'ILS': CurrencyMeta('Israeli new shekel', ['Israel', 'Palestine']),
   'INR': CurrencyMeta('Indian rupee', ['India']),
   'IQD': CurrencyMeta('Iraqi dinar', ['Iraq']),
   'IRR': CurrencyMeta('Iranian rial', ['Iran']),
@@ -147,9 +168,9 @@ const currencyCatalog = <String, CurrencyMeta>{
   'MDL': CurrencyMeta('Moldovan leu', ['Moldova']),
   'MGA': CurrencyMeta('Malagasy ariary', ['Madagascar']),
   'MKD': CurrencyMeta('Macedonian denar', ['North Macedonia']),
-  'MMK': CurrencyMeta('Myanmar kyat', ['Myanmar']),
+  'MMK': CurrencyMeta('Myanmar kyat', ['Myanmar', 'Burma']),
   'MNT': CurrencyMeta('Mongolian tugrik', ['Mongolia']),
-  'MOP': CurrencyMeta('Macanese pataca', ['Macao']),
+  'MOP': CurrencyMeta('Macanese pataca', ['Macao', 'Macau']),
   'MRU': CurrencyMeta('Mauritanian ouguiya', ['Mauritania']),
   'MUR': CurrencyMeta('Mauritian rupee', ['Mauritius']),
   'MVR': CurrencyMeta('Maldivian rufiyaa', ['Maldives']),
@@ -160,9 +181,15 @@ const currencyCatalog = <String, CurrencyMeta>{
   'NAD': CurrencyMeta('Namibian dollar', ['Namibia']),
   'NGN': CurrencyMeta('Nigerian naira', ['Nigeria']),
   'NIO': CurrencyMeta('Nicaraguan cordoba', ['Nicaragua']),
-  'NOK': CurrencyMeta('Norwegian krone', ['Norway']),
+  'NOK': CurrencyMeta('Norwegian krone', ['Norway', 'Svalbard and Jan Mayen']),
   'NPR': CurrencyMeta('Nepalese rupee', ['Nepal']),
-  'NZD': CurrencyMeta('New Zealand dollar', ['New Zealand']),
+  'NZD': CurrencyMeta('New Zealand dollar', [
+    'New Zealand',
+    'Cook Islands',
+    'Niue',
+    'Pitcairn Islands',
+    'Tokelau',
+  ]),
   'OMR': CurrencyMeta('Omani rial', ['Oman']),
   'PAB': CurrencyMeta('Panamanian balboa', ['Panama']),
   'PEN': CurrencyMeta('Peruvian sol', ['Peru']),
@@ -182,7 +209,7 @@ const currencyCatalog = <String, CurrencyMeta>{
   'SDG': CurrencyMeta('Sudanese pound', ['Sudan']),
   'SEK': CurrencyMeta('Swedish krona', ['Sweden']),
   'SGD': CurrencyMeta('Singapore dollar', ['Singapore']),
-  'SHP': CurrencyMeta('Saint Helena pound', ['Saint Helena']),
+  'SHP': CurrencyMeta('Saint Helena pound', ['Saint Helena', 'South Georgia']),
   'SLE': CurrencyMeta('Sierra Leonean leone', ['Sierra Leone']),
   'SOS': CurrencyMeta('Somali shilling', ['Somalia']),
   'SRD': CurrencyMeta('Surinamese dollar', ['Suriname']),
@@ -190,7 +217,7 @@ const currencyCatalog = <String, CurrencyMeta>{
   'STN': CurrencyMeta('Sao Tome and Principe dobra', ['Sao Tome and Principe']),
   'SVC': CurrencyMeta('Salvadoran colon', []),
   'SYP': CurrencyMeta('Syrian pound', ['Syria']),
-  'SZL': CurrencyMeta('Swazi lilangeni', ['Eswatini']),
+  'SZL': CurrencyMeta('Swazi lilangeni', ['Eswatini', 'Swaziland']),
   'THB': CurrencyMeta('Thai baht', ['Thailand']),
   'TJS': CurrencyMeta('Tajikistani somoni', ['Tajikistan']),
   'TMT': CurrencyMeta('Turkmenistani manat', ['Turkmenistan']),
@@ -205,8 +232,23 @@ const currencyCatalog = <String, CurrencyMeta>{
   'USD': CurrencyMeta('United States dollar', [
     'United States',
     'USA',
+    'American Samoa',
+    'British Indian Ocean Territory',
+    'British Virgin Islands',
+    'Caribbean Netherlands',
+    'Bonaire',
     'Ecuador',
     'El Salvador',
+    'Guam',
+    'Marshall Islands',
+    'Micronesia',
+    'Northern Mariana Islands',
+    'Palau',
+    'Puerto Rico',
+    'Timor-Leste',
+    'East Timor',
+    'Turks and Caicos Islands',
+    'United States Minor Outlying Islands',
     'Zimbabwe',
   ]),
   'UYU': CurrencyMeta('Uruguayan peso', ['Uruguay']),
@@ -224,9 +266,11 @@ const currencyCatalog = <String, CurrencyMeta>{
     'Gabon',
   ]),
   'XCD': CurrencyMeta('East Caribbean dollar', [
+    'Anguilla',
     'Antigua and Barbuda',
     'Dominica',
     'Grenada',
+    'Montserrat',
     'Saint Kitts and Nevis',
     'Saint Lucia',
     'Saint Vincent and the Grenadines',
@@ -235,6 +279,7 @@ const currencyCatalog = <String, CurrencyMeta>{
     'Benin',
     'Burkina Faso',
     'Cote d\'Ivoire',
+    'Ivory Coast',
     'Guinea-Bissau',
     'Mali',
     'Niger',
@@ -293,11 +338,13 @@ const countryCurrencyCodes = <String, String>{
   'BY': 'BYN',
   'BZ': 'BZD',
   'CA': 'CAD',
+  'CC': 'AUD',
   'CD': 'CDF',
   'CF': 'XAF',
   'CG': 'XAF',
   'CH': 'CHF',
   'CI': 'XOF',
+  'CK': 'NZD',
   'CL': 'CLP',
   'CM': 'XAF',
   'CN': 'CNY',
@@ -306,6 +353,7 @@ const countryCurrencyCodes = <String, String>{
   'CU': 'CUP',
   'CV': 'CVE',
   'CW': 'ANG',
+  'CX': 'AUD',
   'CY': 'EUR',
   'CZ': 'CZK',
   'DE': 'EUR',
@@ -339,6 +387,7 @@ const countryCurrencyCodes = <String, String>{
   'GM': 'GMD',
   'GN': 'GNF',
   'GP': 'EUR',
+  'GS': 'SHP',
   'GQ': 'XAF',
   'GR': 'EUR',
   'GT': 'GTQ',
@@ -355,6 +404,7 @@ const countryCurrencyCodes = <String, String>{
   'IL': 'ILS',
   'IM': 'GBP',
   'IN': 'INR',
+  'IO': 'USD',
   'IQ': 'IQD',
   'IR': 'IRR',
   'IS': 'ISK',
@@ -411,6 +461,7 @@ const countryCurrencyCodes = <String, String>{
   'NA': 'NAD',
   'NC': 'XPF',
   'NE': 'XOF',
+  'NF': 'AUD',
   'NG': 'NGN',
   'NI': 'NIO',
   'NL': 'EUR',
@@ -428,6 +479,7 @@ const countryCurrencyCodes = <String, String>{
   'PK': 'PKR',
   'PL': 'PLN',
   'PM': 'EUR',
+  'PN': 'NZD',
   'PR': 'USD',
   'PS': 'ILS',
   'PT': 'EUR',
@@ -462,9 +514,11 @@ const countryCurrencyCodes = <String, String>{
   'SZ': 'SZL',
   'TC': 'USD',
   'TD': 'XAF',
+  'TF': 'EUR',
   'TG': 'XOF',
   'TH': 'THB',
   'TJ': 'TJS',
+  'TK': 'NZD',
   'TL': 'USD',
   'TM': 'TMT',
   'TN': 'TND',
@@ -477,6 +531,7 @@ const countryCurrencyCodes = <String, String>{
   'UA': 'UAH',
   'UG': 'UGX',
   'UK': 'GBP',
+  'UM': 'USD',
   'US': 'USD',
   'UY': 'UYU',
   'UZ': 'UZS',
@@ -511,7 +566,7 @@ String? currencyForCountry(String? iso) {
 }
 
 bool currencyMatchesQuery(String code, String query) {
-  final q = query.trim().toLowerCase();
+  final q = _fold(query.trim());
   if (q.isEmpty) return true;
   final upper = code.toUpperCase();
   if (upper.toLowerCase().contains(q)) return true;
@@ -522,18 +577,18 @@ bool currencyMatchesQuery(String code, String query) {
     if (_wordStarts(meta.name, q)) return true;
     return meta.countries.any((country) => _wordStarts(country, q));
   }
-  if (meta.name.toLowerCase().contains(q)) return true;
-  return meta.countries.any((country) => country.toLowerCase().contains(q));
+  if (_fold(meta.name).contains(q)) return true;
+  return meta.countries.any((country) => _fold(country).contains(q));
 }
 
 String currencyPickerSubtitle(String code, String query) {
   final meta = currencyCatalog[code.toUpperCase()];
   if (meta == null) return '';
-  final q = query.trim().toLowerCase();
+  final q = _fold(query.trim());
   if (q.isNotEmpty) {
     final hits = meta.countries.where((country) {
       if (q.length < 3) return _wordStarts(country, q);
-      return country.toLowerCase().contains(q);
+      return _fold(country).contains(q);
     }).toList();
     if (hits.isNotEmpty) {
       final shown = hits.take(2).join(', ');
@@ -548,8 +603,51 @@ String currencyPickerSubtitle(String code, String query) {
 }
 
 bool _wordStarts(String text, String query) {
-  return text
-      .toLowerCase()
-      .split(RegExp(r'[^a-z0-9]+'))
-      .any((word) => word.startsWith(query));
+  final q = _fold(query);
+  return _fold(
+    text,
+  ).split(RegExp(r'[^a-z0-9]+')).any((word) => word.startsWith(q));
+}
+
+/// Search is English and ignores accents, so "Réunion" matches "Reunion".
+String _fold(String value) {
+  const replacements = {
+    'à': 'a',
+    'á': 'a',
+    'â': 'a',
+    'ä': 'a',
+    'ã': 'a',
+    'å': 'a',
+    'ç': 'c',
+    'é': 'e',
+    'è': 'e',
+    'ê': 'e',
+    'ë': 'e',
+    'í': 'i',
+    'ì': 'i',
+    'î': 'i',
+    'ï': 'i',
+    'ñ': 'n',
+    'ó': 'o',
+    'ò': 'o',
+    'ô': 'o',
+    'ö': 'o',
+    'õ': 'o',
+    'ú': 'u',
+    'ù': 'u',
+    'û': 'u',
+    'ü': 'u',
+    'ý': 'y',
+    'ÿ': 'y',
+    'ø': 'o',
+    'æ': 'ae',
+    'œ': 'oe',
+    'ß': 'ss',
+  };
+  final buffer = StringBuffer();
+  for (final rune in value.toLowerCase().runes) {
+    final char = String.fromCharCode(rune);
+    buffer.write(replacements[char] ?? char);
+  }
+  return buffer.toString();
 }
