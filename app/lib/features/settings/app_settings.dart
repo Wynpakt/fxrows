@@ -136,16 +136,18 @@ class AppSettings {
   }
 
   Future<String?> exchangeRateApiKey() async {
-    if (secureMemory != null) return secureMemory[_kApiKey];
+    final memory = secureMemory;
+    if (memory != null) return memory[_kApiKey];
     return _secure.read(key: _kApiKey);
   }
 
   Future<void> setExchangeRateApiKey(String? key) async {
-    if (secureMemory != null) {
+    final memory = secureMemory;
+    if (memory != null) {
       if (key == null || key.trim().isEmpty) {
-        secureMemory.remove(_kApiKey);
+        memory.remove(_kApiKey);
       } else {
-        secureMemory[_kApiKey] = key.trim();
+        memory[_kApiKey] = key.trim();
       }
       return;
     }
@@ -157,16 +159,18 @@ class AppSettings {
   }
 
   Future<String?> openExchangeRatesAppId() async {
-    if (secureMemory != null) return secureMemory[_kOerAppId];
+    final memory = secureMemory;
+    if (memory != null) return memory[_kOerAppId];
     return _secure.read(key: _kOerAppId);
   }
 
   Future<void> setOpenExchangeRatesAppId(String? appId) async {
-    if (secureMemory != null) {
+    final memory = secureMemory;
+    if (memory != null) {
       if (appId == null || appId.trim().isEmpty) {
-        secureMemory.remove(_kOerAppId);
+        memory.remove(_kOerAppId);
       } else {
-        secureMemory[_kOerAppId] = appId.trim();
+        memory[_kOerAppId] = appId.trim();
       }
       return;
     }
