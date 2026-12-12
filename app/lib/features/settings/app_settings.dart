@@ -6,11 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../data/rates/rates_provider.dart';
 
 class AppSettings {
-  AppSettings({
-    this._prefs,
-    FlutterSecureStorage? secure,
-    this.secureMemory,
-  }) : _secure = secure ?? const FlutterSecureStorage();
+  AppSettings({this._prefs, FlutterSecureStorage? secure, this.secureMemory})
+    : _secure = secure ?? const FlutterSecureStorage();
 
   SharedPreferences? _prefs;
   final FlutterSecureStorage _secure;
@@ -25,6 +22,7 @@ class AppSettings {
   static const _kCustomRates = 'custom_rates';
   static const _kNetworkCountry = 'network_country_iso';
   static const _kNetworkCurrencySuppressed = 'network_currency_suppressed';
+  static const _kShowCurrencyCountries = 'show_currency_countries';
 
   static const defaultCurrencies = ['EUR', 'USD', 'GBP', 'GEL', 'CHF'];
 
@@ -133,6 +131,17 @@ class AppSettings {
   Future<void> setNetworkCurrencySuppressed(bool value) async {
     await _ensurePrefs();
     await _prefs!.setBool(_kNetworkCurrencySuppressed, value);
+  }
+
+  /// When true, each currency row prints the countries that use it.
+  Future<bool> showCurrencyCountries() async {
+    await _ensurePrefs();
+    return _prefs!.getBool(_kShowCurrencyCountries) ?? false;
+  }
+
+  Future<void> setShowCurrencyCountries(bool value) async {
+    await _ensurePrefs();
+    await _prefs!.setBool(_kShowCurrencyCountries, value);
   }
 
   Future<String?> exchangeRateApiKey() async {

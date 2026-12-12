@@ -67,6 +67,8 @@ class _FxrowsAppState extends State<FxrowsApp> {
         '/settings': (_) => SettingsPage(
           settings: _settings,
           onChanged: () => _controller.refreshRates(force: false),
+          onShowCountriesChanged: () =>
+              _controller.reloadShowCurrencyCountries(),
         ),
       },
     );

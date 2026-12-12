@@ -602,6 +602,44 @@ String currencyPickerSubtitle(String code, String query) {
   return meta.name;
 }
 
+/// Synonyms kept in [CurrencyMeta.countries] so search still matches
+/// "UK", "Holland", "USA", and similar. Not printed on a currency row.
+const currencyCountrySearchAliases = <String>{
+  'Bonaire',
+  'Britain',
+  'Burma',
+  'Cape Verde',
+  'Czech Republic',
+  'DR Congo',
+  'East Timor',
+  'England',
+  'Faeroe Islands',
+  'Holland',
+  'Ivory Coast',
+  'Korea',
+  'Macau',
+  'Northern Ireland',
+  'Scotland',
+  'Swaziland',
+  'Turkiye',
+  'UK',
+  'USA',
+  'Wales',
+};
+
+/// Countries that use [code] as primary currency, comma-separated.
+///
+/// Empty when the code is unknown or only a retired currency. Search aliases
+/// in [currencyCountrySearchAliases] are left out.
+String currencyCountryLine(String code) {
+  final meta = currencyCatalog[code.toUpperCase()];
+  if (meta == null) return '';
+  return [
+    for (final country in meta.countries)
+      if (!currencyCountrySearchAliases.contains(country)) country,
+  ].join(', ');
+}
+
 bool _wordStarts(String text, String query) {
   final q = _fold(query);
   return _fold(

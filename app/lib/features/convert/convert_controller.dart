@@ -28,6 +28,9 @@ class ConvertController extends ChangeNotifier {
   bool usingFallbackRates = false;
   RatesProviderId providerId = RatesProviderId.frankfurter;
 
+  /// Country names under each currency row. Off until turned on in Settings.
+  bool showCurrencyCountries = false;
+
   /// ISO country of the current mobile network, once read.
   String? _networkCountryIso;
 
@@ -54,6 +57,7 @@ class ConvertController extends ChangeNotifier {
     currencies = await _settings.visibleCurrencies();
     providerId = await _settings.providerId();
     customRates = await _settings.customRates();
+    showCurrencyCountries = await _settings.showCurrencyCountries();
     for (final c in currencies) {
       amounts.putIfAbsent(c, () => c == currencies.first ? 100 : 0);
     }
@@ -62,7 +66,7 @@ class ConvertController extends ChangeNotifier {
     // after the UI is ready so cold start is not blocked on HTTP.
     final cached = await _repository.loadCached(providerId);
     if (cached != null) {
-      _applySnapshot(cached, fromNetwork: false);
+      _applySnapshot(cached);
       notifyListeners();
     }
   }
@@ -83,21 +87,19 @@ class ConvertController extends ChangeNotifier {
         openExchangeRatesAppId: oerId,
         forceRefresh: force,
       );
-      _applySnapshot(next, fromNetwork: true);
+      _applySnapshot(next);
     } catch (e) {
       errorMessage = humanizeError(e);
       // Keep UI usable with last snapshot or dummy + customs.
       customRates = await _settings.customRates();
       snapshot ??= RateSnapshot.dummy().mergedWith(customRates);
       usingFallbackRates = snapshot!.source == 'dummy';
-      if (usingFallbackRates) {
-        statusMessage =
-            'Offline fallback rates (not live). Retry when you are online.';
-      } else if (snapshot != null) {
-        statusMessage =
-            '${snapshot!.source} · as of ${snapshot!.asOf} · cached '
-            '(refresh failed)';
-      }
+      statusMessage = ratesStatusLine(
+        source: snapshot!.source,
+        asOf: snapshot!.asOf,
+        fetchedAt: snapshot!.fetchedAt,
+        offlineFallback: usingFallbackRates,
+      );
       if (amounts.values.every((v) => v == 0) && currencies.isNotEmpty) {
         _recomputeFrom(currencies.first, 100);
       }
@@ -107,7 +109,7 @@ class ConvertController extends ChangeNotifier {
     }
   }
 
-  void _applySnapshot(RateSnapshot next, {required bool fromNetwork}) {
+  void _applySnapshot(RateSnapshot next) {
     final merged = next.mergedWith(customRates);
     snapshot = merged;
     currencies = [
@@ -127,14 +129,17 @@ class ConvertController extends ChangeNotifier {
     final pivotAmount = amounts[pivot] ?? 100;
     _recomputeFrom(pivot, pivotAmount);
     usingFallbackRates = false;
-    final customNote = customRates.isEmpty
-        ? ''
-        : ' · ${customRates.length} custom';
-    final cacheNote = fromNetwork ? '' : ' · cached';
-    statusMessage =
-        '${next.source} · as of ${next.asOf} · ${merged.rates.length} '
-        'currencies$customNote$cacheNote';
+    statusMessage = ratesStatusLine(
+      source: next.source,
+      asOf: next.asOf,
+      fetchedAt: next.fetchedAt,
+    );
     _ensureNetworkCurrency();
+  }
+
+  Future<void> reloadShowCurrencyCountries() async {
+    showCurrencyCountries = await _settings.showCurrencyCountries();
+    notifyListeners();
   }
 
   /// Show the currency for the registered mobile-network country.
@@ -337,3 +342,38 @@ class ConvertController extends ChangeNotifier {
     return v.toStringAsFixed(4);
   }
 }
+
+const _rateSourceHosts = <String, String>{
+  'Frankfurter': 'frankfurter.dev',
+  'ECB': 'ecb.europa.eu',
+  'ExchangeRate-API': 'exchangerate-api.com',
+  'Open Exchange Rates': 'openexchangerates.org',
+};
+
+/// One-line convert footer.
+///
+/// The date is the provider rate date when [asOf] starts with `YYYY-MM-DD`.
+/// The clock is [fetchedAt] in local time: when this device stored the snapshot.
+/// Central-bank feeds publish a date, not a time of day.
+String ratesStatusLine({
+  required String source,
+  required String asOf,
+  required DateTime fetchedAt,
+  bool offlineFallback = false,
+}) {
+  if (offlineFallback) return 'Offline fallback rates (not live).';
+  final host = _rateSourceHosts[source] ?? source;
+  return 'Rates via $host as of ${_formatRateStamp(asOf, fetchedAt)}';
+}
+
+String _formatRateStamp(String asOf, DateTime fetchedAt) {
+  final local = fetchedAt.toLocal();
+  final clock =
+      '${_two(local.hour)}:${_two(local.minute)}:${_two(local.second)}';
+  final date = RegExp(r'^\d{4}-\d{2}-\d{2}').firstMatch(asOf.trim());
+  if (date != null) return '${date.group(0)} $clock';
+  return '${local.year.toString().padLeft(4, '0')}-'
+      '${_two(local.month)}-${_two(local.day)} $clock';
+}
+
+String _two(int n) => n.toString().padLeft(2, '0');

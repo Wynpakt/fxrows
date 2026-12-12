@@ -90,6 +90,22 @@ class _ConvertPageState extends State<ConvertPage> {
     );
   }
 
+  Widget _countryLine(ThemeData theme, String code) {
+    final line = currencyCountryLine(code);
+    if (line.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(44, 0, 8, 4),
+      child: Text(
+        line,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
+  }
+
   FocusNode _ensureFocus(String code) {
     return _focus.putIfAbsent(code, () {
       final node = FocusNode();
@@ -407,100 +423,109 @@ class _ConvertPageState extends State<ConvertPage> {
                         horizontal: 4,
                         vertical: 4,
                       ),
-                      child: Row(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          ReorderableDragStartListener(
-                            index: index,
-                            child: Semantics(
-                              label: 'Reorder $code',
-                              button: true,
-                              child: SizedBox(
-                                width: 44,
-                                height: 44,
-                                child: Icon(
-                                  Icons.drag_handle,
-                                  color: theme.colorScheme.onSurfaceVariant,
+                          Row(
+                            children: [
+                              ReorderableDragStartListener(
+                                index: index,
+                                child: Semantics(
+                                  label: 'Reorder $code',
+                                  button: true,
+                                  child: SizedBox(
+                                    width: 44,
+                                    height: 44,
+                                    child: Icon(
+                                      Icons.drag_handle,
+                                      color: theme.colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
                                 ),
                               ),
-                            ),
-                          ),
-                          SizedBox(
-                            width: 88,
-                            child: Semantics(
-                              label: 'Currency $code',
-                              child: Row(
-                                children: [
-                                  if (flag.isNotEmpty) ...[
-                                    ExcludeSemantics(
-                                      child: Text(
-                                        flag,
-                                        style: const TextStyle(fontSize: 22),
+                              SizedBox(
+                                width: 88,
+                                child: Semantics(
+                                  label: 'Currency $code',
+                                  child: Row(
+                                    children: [
+                                      if (flag.isNotEmpty) ...[
+                                        ExcludeSemantics(
+                                          child: Text(
+                                            flag,
+                                            style: const TextStyle(
+                                              fontSize: 22,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 6),
+                                      ],
+                                      Flexible(
+                                        child: Text(
+                                          code,
+                                          style: theme.textTheme.titleMedium,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
                                       ),
-                                    ),
-                                    const SizedBox(width: 6),
-                                  ],
-                                  Flexible(
-                                    child: Text(
-                                      code,
-                                      style: theme.textTheme.titleMedium,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
+                                    ],
                                   ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                            child: Semantics(
-                              label: '$code amount',
-                              textField: true,
-                              child: TextField(
-                                controller: field,
-                                focusNode: focus,
-                                keyboardType:
-                                    const TextInputType.numberWithOptions(
-                                      decimal: true,
-                                      signed: true,
-                                    ),
-                                inputFormatters: [
-                                  FilteringTextInputFormatter.allow(
-                                    RegExp(r'[0-9+\-*/().,\s]'),
-                                  ),
-                                ],
-                                decoration: const InputDecoration(
-                                  border: InputBorder.none,
-                                  hintText: '0 or 100+50',
                                 ),
-                                style: theme.textTheme.headlineSmall,
-                                onTap: () {
-                                  if (c.editingCode != code) {
-                                    c.setEditing(code);
-                                  }
-                                  field.selection = TextSelection(
-                                    baseOffset: 0,
-                                    extentOffset: field.text.length,
-                                  );
-                                },
-                                onChanged: (raw) => c.liveAmount(code, raw),
-                                onEditingComplete: () {
-                                  c.commitAmount(code, field.text);
-                                  c.setEditing(null);
-                                  focus.unfocus();
-                                },
-                                onSubmitted: (raw) {
-                                  c.commitAmount(code, raw);
-                                  c.setEditing(null);
-                                },
                               ),
-                            ),
+                              Expanded(
+                                child: Semantics(
+                                  label: '$code amount',
+                                  textField: true,
+                                  child: TextField(
+                                    controller: field,
+                                    focusNode: focus,
+                                    keyboardType:
+                                        const TextInputType.numberWithOptions(
+                                          decimal: true,
+                                          signed: true,
+                                        ),
+                                    inputFormatters: [
+                                      FilteringTextInputFormatter.allow(
+                                        RegExp(r'[0-9+\-*/().,\s]'),
+                                      ),
+                                    ],
+                                    decoration: const InputDecoration(
+                                      border: InputBorder.none,
+                                      hintText: '0 or 100+50',
+                                    ),
+                                    style: theme.textTheme.headlineSmall,
+                                    onTap: () {
+                                      if (c.editingCode != code) {
+                                        c.setEditing(code);
+                                      }
+                                      field.selection = TextSelection(
+                                        baseOffset: 0,
+                                        extentOffset: field.text.length,
+                                      );
+                                    },
+                                    onChanged: (raw) => c.liveAmount(code, raw),
+                                    onEditingComplete: () {
+                                      c.commitAmount(code, field.text);
+                                      c.setEditing(null);
+                                      focus.unfocus();
+                                    },
+                                    onSubmitted: (raw) {
+                                      c.commitAmount(code, raw);
+                                      c.setEditing(null);
+                                    },
+                                  ),
+                                ),
+                              ),
+                              if (c.isCustom(code))
+                                IconButton(
+                                  tooltip: 'Edit custom rate',
+                                  onPressed: () =>
+                                      _addCustomCurrency(existingCode: code),
+                                  icon: const Icon(Icons.edit_outlined),
+                                ),
+                            ],
                           ),
-                          if (c.isCustom(code))
-                            IconButton(
-                              tooltip: 'Edit custom rate',
-                              onPressed: () =>
-                                  _addCustomCurrency(existingCode: code),
-                              icon: const Icon(Icons.edit_outlined),
-                            ),
+                          if (c.showCurrencyCountries)
+                            _countryLine(theme, code),
                         ],
                       ),
                     ),
@@ -555,18 +580,6 @@ class _ConvertPageState extends State<ConvertPage> {
                             : FontWeight.w400,
                       ),
                     ),
-                  if (c.snapshot != null &&
-                      c.snapshot!.attribution.isNotEmpty) ...[
-                    const SizedBox(height: 2),
-                    Text(
-                      c.snapshot!.attribution,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
                 ],
               ),
             ),

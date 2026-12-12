@@ -51,7 +51,8 @@ slightly stronger surface tint. Card radius ≤12.
 - **Add currency:** search by ISO code, English currency name, or country
 - **FAB:** add currency (primary)
 - **Error banner:** dismissible MaterialBanner + Retry; human copy only
-- **Status strip:** one compact line (source · as-of · count); legal detail in Settings
+- **Status strip:** one line, `Rates via frankfurter.dev as of YYYY-MM-DD HH:mm:ss` (host matches the active source). The date is the rate date; the clock is when the device stored the snapshot. Legal detail stays in Settings
+- **Countries:** optional, off by default (Settings). Small print under the row lists countries that use that currency. Search aliases are not printed
 - **Settings:** grouped list; radio selection via selected ListTile; AppBar always present
 
 ## Do's and Don'ts

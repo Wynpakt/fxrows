@@ -12,10 +12,12 @@ class SettingsPage extends StatefulWidget {
     super.key,
     required this.settings,
     required this.onChanged,
+    required this.onShowCountriesChanged,
   });
 
   final AppSettings settings;
   final VoidCallback onChanged;
+  final VoidCallback onShowCountriesChanged;
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -29,6 +31,7 @@ class _SettingsPageState extends State<SettingsPage> {
   bool _loading = true;
   bool _obscure = true;
   bool _advancedExpanded = false;
+  bool _showCountries = false;
 
   @override
   void initState() {
@@ -41,11 +44,13 @@ class _SettingsPageState extends State<SettingsPage> {
     final era = await widget.settings.exchangeRateApiKey();
     final oer = await widget.settings.openExchangeRatesAppId();
     final custom = await widget.settings.customRates();
+    final showCountries = await widget.settings.showCurrencyCountries();
     setState(() {
       _provider = provider;
       _eraKey.text = era ?? '';
       _oerAppId.text = oer ?? '';
       _customRates = custom;
+      _showCountries = showCountries;
       _advancedExpanded = provider.isAdvanced;
       _loading = false;
     });
@@ -69,9 +74,9 @@ class _SettingsPageState extends State<SettingsPage> {
     }
     widget.onChanged();
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Settings saved')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Settings saved')));
       Navigator.of(context).pop();
     }
   }
@@ -106,7 +111,9 @@ class _SettingsPageState extends State<SettingsPage> {
             const SizedBox(height: 12),
             TextField(
               controller: rateCtrl,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               decoration: const InputDecoration(
                 labelText: 'Units per 1 base (usually EUR)',
                 border: OutlineInputBorder(),
@@ -138,7 +145,9 @@ class _SettingsPageState extends State<SettingsPage> {
     if (!RegExp(r'^[A-Z]{3,8}$').hasMatch(code) || rate == null || rate <= 0) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Need a 3-8 letter code and positive rate')),
+          const SnackBar(
+            content: Text('Need a 3-8 letter code and positive rate'),
+          ),
         );
       }
       return;
@@ -168,13 +177,25 @@ class _SettingsPageState extends State<SettingsPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Settings'),
-        actions: [
-          TextButton(onPressed: _save, child: const Text('Save')),
-        ],
+        actions: [TextButton(onPressed: _save, child: const Text('Save'))],
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Show countries'),
+            subtitle: const Text(
+              'Country names under each currency, where it is the primary currency',
+            ),
+            value: _showCountries,
+            onChanged: (value) async {
+              setState(() => _showCountries = value);
+              await widget.settings.setShowCurrencyCountries(value);
+              widget.onShowCountriesChanged();
+            },
+          ),
+          const SizedBox(height: 8),
           Text('Rate source', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
           Text(
@@ -198,7 +219,8 @@ class _SettingsPageState extends State<SettingsPage> {
                     : Icons.radio_button_off,
               ),
               selected: _provider == RatesProviderId.frankfurter,
-              onTap: () => setState(() => _provider = RatesProviderId.frankfurter),
+              onTap: () =>
+                  setState(() => _provider = RatesProviderId.frankfurter),
             ),
           ),
           ExpansionTile(
@@ -208,7 +230,9 @@ class _SettingsPageState extends State<SettingsPage> {
             title: const Text('Advanced'),
             subtitle: const Text('ECB direct or bring-your-own API'),
             children: [
-              for (final id in RatesProviderId.values.where((e) => e.isAdvanced))
+              for (final id in RatesProviderId.values.where(
+                (e) => e.isAdvanced,
+              ))
                 Semantics(
                   selected: _provider == id,
                   button: true,
@@ -292,8 +316,8 @@ class _SettingsPageState extends State<SettingsPage> {
             Text(
               'None yet. Use Add or the convert screen Custom button.',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             )
           else
             ...customCodes.map(
@@ -345,9 +369,9 @@ class _SettingsPageState extends State<SettingsPage> {
                 mode: LaunchMode.externalApplication,
               );
               if (!ok && context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Could not open $uri')),
-                );
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(SnackBar(content: Text('Could not open $uri')));
               }
             },
           ),
