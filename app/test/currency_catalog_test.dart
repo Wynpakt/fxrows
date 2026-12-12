@@ -20,6 +20,22 @@ void main() {
       expect(currencyMatchesQuery('GBP', 'england'), isTrue);
     });
 
+    test('matches every country that uses a catalog currency', () {
+      expect(currencyMatchesQuery('XAF', 'cameroon'), isTrue);
+      expect(currencyMatchesQuery('XAF', 'gabon'), isTrue);
+      expect(currencyMatchesQuery('XAF', 'chad'), isTrue);
+      expect(currencyMatchesQuery('USD', 'puerto rico'), isTrue);
+      expect(currencyMatchesQuery('USD', 'east timor'), isTrue);
+      expect(currencyMatchesQuery('EUR', 'martinique'), isTrue);
+      expect(currencyMatchesQuery('EUR', 'réunion'), isTrue);
+      expect(currencyMatchesQuery('GBP', 'guernsey'), isTrue);
+      expect(currencyMatchesQuery('XOF', 'ivory coast'), isTrue);
+      expect(currencyMatchesQuery('CVE', 'cape verde'), isTrue);
+      expect(currencyMatchesQuery('XCD', 'anguilla'), isTrue);
+      expect(currencyMatchesQuery('NZD', 'niue'), isTrue);
+      expect(currencyMatchesQuery('AUD', 'norfolk island'), isTrue);
+    });
+
     test('short queries do not match inside unrelated words', () {
       expect(currencyMatchesQuery('AUD', 'us'), isFalse);
       expect(currencyMatchesQuery('USD', 'us'), isTrue);
@@ -55,6 +71,12 @@ void main() {
       expect(currencyForCountry('CH'), 'CHF');
       expect(currencyForCountry('GE'), 'GEL');
       expect(currencyForCountry('SV'), 'USD');
+      expect(currencyForCountry('CM'), 'XAF');
+      expect(currencyForCountry('GA'), 'XAF');
+      expect(currencyForCountry('PR'), 'USD');
+      expect(currencyForCountry('GG'), 'GBP');
+      expect(currencyForCountry('CX'), 'AUD');
+      expect(currencyForCountry('CK'), 'NZD');
     });
 
     test('rejects missing or blank codes', () {
