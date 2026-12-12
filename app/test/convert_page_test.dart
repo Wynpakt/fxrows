@@ -122,4 +122,30 @@ void main() {
     expect(controller.currencies, ['EUR', 'USD']);
     expect(find.byType(Dismissible), findsNothing);
   });
+
+  testWidgets('country names appear only when the setting is on', (
+    tester,
+  ) async {
+    final controller = await open();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      MaterialApp(home: ConvertPage(controller: controller)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Georgia'), findsNothing);
+    expect(find.textContaining('Dummy rates'), findsNothing);
+    expect(
+      find.textContaining('Rates via dummy as of 2026-07-24 '),
+      findsOneWidget,
+    );
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('show_currency_countries', true);
+    await controller.reloadShowCurrencyCountries();
+    await tester.pump();
+
+    expect(find.text('Georgia'), findsOneWidget);
+    expect(find.text('Switzerland, Liechtenstein'), findsOneWidget);
+  });
 }

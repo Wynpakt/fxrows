@@ -93,6 +93,23 @@ void main() {
     });
   });
 
+  group('currencyCountryLine', () {
+    test('lists primary countries and drops search aliases', () {
+      expect(currencyCountryLine('JPY'), 'Japan');
+      expect(currencyCountryLine('GEL'), 'Georgia');
+      expect(currencyCountryLine('CHF'), 'Switzerland, Liechtenstein');
+      expect(currencyCountryLine('GBP'), contains('United Kingdom'));
+      expect(currencyCountryLine('GBP'), isNot(contains('Britain')));
+      expect(currencyCountryLine('GBP'), isNot(contains('England')));
+      expect(currencyCountryLine('EUR'), contains('Germany'));
+      expect(currencyCountryLine('EUR'), isNot(contains('Holland')));
+      expect(currencyCountryLine('USD'), contains('United States'));
+      expect(currencyCountryLine('USD'), isNot(contains('USA')));
+      expect(currencyCountryLine('BGN'), '');
+      expect(currencyCountryLine('POINTS'), '');
+    });
+  });
+
   group('normalizeCountryIso', () {
     test('accepts a two-letter code', () {
       expect(normalizeCountryIso(' jp '), 'JP');

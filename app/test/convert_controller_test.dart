@@ -89,7 +89,11 @@ void main() {
       expect(repo.fetchCount, 0);
       expect(c.snapshot?.source, 'Frankfurter');
       expect(c.snapshot?.rates['USD'], 1.2);
-      expect(c.statusMessage, contains('cached'));
+      expect(
+        c.statusMessage,
+        startsWith('Rates via frankfurter.dev as of 2026-07-24 '),
+      );
+      expect(c.statusMessage, isNot(contains('cached')));
       expect(c.usingFallbackRates, isFalse);
       c.dispose();
     });
@@ -219,6 +223,52 @@ void main() {
         c.dispose();
       },
     );
+  });
+
+  group('ratesStatusLine', () {
+    test('names the host, rate date, and local fetch clock', () {
+      final fetched = DateTime(2026, 7, 24, 15, 4, 2);
+      expect(
+        ratesStatusLine(
+          source: 'Frankfurter',
+          asOf: '2026-07-24',
+          fetchedAt: fetched,
+        ),
+        'Rates via frankfurter.dev as of 2026-07-24 15:04:02',
+      );
+      expect(
+        ratesStatusLine(source: 'ECB', asOf: '2026-07-24', fetchedAt: fetched),
+        'Rates via ecb.europa.eu as of 2026-07-24 15:04:02',
+      );
+      expect(
+        ratesStatusLine(
+          source: 'ExchangeRate-API',
+          asOf: '2026-07-24',
+          fetchedAt: fetched,
+        ),
+        'Rates via exchangerate-api.com as of 2026-07-24 15:04:02',
+      );
+      expect(
+        ratesStatusLine(
+          source: 'Open Exchange Rates',
+          asOf: '2026-07-24',
+          fetchedAt: fetched,
+        ),
+        'Rates via openexchangerates.org as of 2026-07-24 15:04:02',
+      );
+    });
+
+    test('offline fallback stays a single warning', () {
+      expect(
+        ratesStatusLine(
+          source: 'dummy',
+          asOf: '2026-07-24',
+          fetchedAt: DateTime(2026, 7, 24),
+          offlineFallback: true,
+        ),
+        'Offline fallback rates (not live).',
+      );
+    });
   });
 
   group('humanizeError', () {

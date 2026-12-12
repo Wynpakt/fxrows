@@ -21,6 +21,11 @@ this file for the current product and technical baseline.
   currency is inserted second. Removing it sticks until the network country
   changes. iOS does not expose this; there is no locale or GPS fallback.
 - Rows are removed by swiping either way. At least two currencies stay.
+- Optional country names under each row (Settings, off by default). Search
+  aliases such as "UK" or "Holland" stay searchable and are not printed.
+- Convert footer is one line: `Rates via <host> as of YYYY-MM-DD HH:mm:ss`.
+  The date is the rate date; the clock is the local time the snapshot was
+  stored. Longer attribution and the disclaimer stay in Settings.
 - **Default rates:** [Frankfurter](https://frankfurter.dev/) v2 (aggregated
   central-bank rates) **from the device**, local cache, refresh ~1×/day;
   attribution + disclaimer. Public API may sit behind Cloudflare. No user key.
