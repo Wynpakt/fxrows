@@ -75,6 +75,14 @@ void main() {
       findsNothing,
     );
     expect(find.text('No matches'), findsOneWidget);
+
+    await tester.enterText(field, 'germany');
+    await tester.pump();
+    expect(
+      find.descendant(of: dialog, matching: find.textContaining('EUR')),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Already added'), findsOneWidget);
   });
 
   testWidgets('swipe removes a currency and there is no close button', (

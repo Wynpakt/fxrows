@@ -113,9 +113,12 @@ class _ConvertPageState extends State<ConvertPage> {
   Future<void> _pickCurrency() async {
     final snap = c.snapshot;
     if (snap == null) return;
-    final available =
-        snap.rates.keys.where((k) => !c.currencies.contains(k)).toList()
-          ..sort();
+    final sourceCodes = snap.rates.keys.toList()..sort();
+    final shown = c.currencies.toSet();
+    final notYetAdded = [
+      for (final code in sourceCodes)
+        if (!shown.contains(code)) code,
+    ];
 
     final chosen = await showDialog<String>(
       context: context,
@@ -126,7 +129,9 @@ class _ConvertPageState extends State<ConvertPage> {
         final dialogHeight = (media.height * 0.55).clamp(280.0, 480.0);
         return StatefulBuilder(
           builder: (ctx, setLocal) {
-            final filtered = available
+            final searching = query.trim().isNotEmpty;
+            final pool = searching ? sourceCodes : notYetAdded;
+            final filtered = pool
                 .where((k) => currencyMatchesQuery(k, query))
                 .toList();
             return AlertDialog(
@@ -148,7 +153,7 @@ class _ConvertPageState extends State<ConvertPage> {
                       child: filtered.isEmpty
                           ? Center(
                               child: Text(
-                                available.isEmpty
+                                !searching && notYetAdded.isEmpty
                                     ? 'No more currencies from this source.\nAdd a custom rate instead.'
                                     : 'No matches',
                                 textAlign: TextAlign.center,
@@ -160,12 +165,17 @@ class _ConvertPageState extends State<ConvertPage> {
                               itemBuilder: (_, i) {
                                 final code = filtered[i];
                                 final custom = c.isCustom(code);
+                                final alreadyAdded = shown.contains(code);
                                 final detail = currencyPickerSubtitle(
                                   code,
                                   query,
                                 );
                                 final String? subtitle;
-                                if (custom && detail.isEmpty) {
+                                if (alreadyAdded && detail.isEmpty) {
+                                  subtitle = 'Already added';
+                                } else if (alreadyAdded) {
+                                  subtitle = 'Already added · $detail';
+                                } else if (custom && detail.isEmpty) {
                                   subtitle = 'Custom rate';
                                 } else if (custom) {
                                   subtitle = 'Custom rate · $detail';
@@ -175,6 +185,7 @@ class _ConvertPageState extends State<ConvertPage> {
                                   subtitle = null;
                                 }
                                 return ListTile(
+                                  enabled: !alreadyAdded,
                                   title: Text(currencyLabel(code)),
                                   subtitle: subtitle == null
                                       ? null
