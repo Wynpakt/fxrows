@@ -7,7 +7,7 @@ import '../../data/rates/rates_provider.dart';
 
 class AppSettings {
   AppSettings({
-    SharedPreferences? this._prefs,
+    this._prefs,
     FlutterSecureStorage? secure,
     this.secureMemory,
   }) : _secure = secure ?? const FlutterSecureStorage();
