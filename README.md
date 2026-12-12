@@ -22,6 +22,8 @@ simple expressions (`100+50`, `200-30`, `2*3+4`).
 - **Multi-currency grid** with pivot sync
 - **Inline calculator** in amount fields
 - **Flags** next to currency codes; optional **custom currencies** with manual rates
+- **Search** when adding a currency: ISO code, English name, or country
+- **Android:** the currency of the current mobile network (cellular country, not GPS) is shown automatically. Swipe a row either way to remove it
 - Platforms: Android, iOS, Linux, macOS, Windows (Web out of scope)
 - **No** analytics / activity ping / default connection to wynpakt servers
 

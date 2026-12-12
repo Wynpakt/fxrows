@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'convert_controller.dart';
+import 'currency_catalog.dart';
 import 'currency_flag.dart';
 
 class ConvertPage extends StatefulWidget {
@@ -60,6 +61,35 @@ class _ConvertPageState extends State<ConvertPage> {
     });
   }
 
+  void _dropField(String code) {
+    _fields.remove(code)?.dispose();
+    _focus.remove(code)?.dispose();
+  }
+
+  /// Leave-behind shown while a row is swiped toward [alignment].
+  Widget _removeBackdrop(ThemeData theme, AlignmentDirectional alignment) {
+    final color = theme.colorScheme.errorContainer;
+    final iconColor = theme.colorScheme.onErrorContainer;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Align(
+          alignment: alignment,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.only(start: 20, end: 20),
+            child: ExcludeSemantics(
+              child: Icon(Icons.delete_outline, color: iconColor),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   FocusNode _ensureFocus(String code) {
     return _focus.putIfAbsent(code, () {
       final node = FocusNode();
@@ -83,10 +113,9 @@ class _ConvertPageState extends State<ConvertPage> {
   Future<void> _pickCurrency() async {
     final snap = c.snapshot;
     if (snap == null) return;
-    final available = snap.rates.keys
-        .where((k) => !c.currencies.contains(k))
-        .toList()
-      ..sort();
+    final available =
+        snap.rates.keys.where((k) => !c.currencies.contains(k)).toList()
+          ..sort();
 
     final chosen = await showDialog<String>(
       context: context,
@@ -98,7 +127,7 @@ class _ConvertPageState extends State<ConvertPage> {
         return StatefulBuilder(
           builder: (ctx, setLocal) {
             final filtered = available
-                .where((k) => k.toLowerCase().contains(query.toLowerCase()))
+                .where((k) => currencyMatchesQuery(k, query))
                 .toList();
             return AlertDialog(
               title: const Text('Add currency'),
@@ -109,7 +138,7 @@ class _ConvertPageState extends State<ConvertPage> {
                   children: [
                     TextField(
                       decoration: const InputDecoration(
-                        hintText: 'Filter…',
+                        hintText: 'Code, name, or country',
                         prefixIcon: Icon(Icons.search),
                       ),
                       onChanged: (v) => setLocal(() => query = v),
@@ -131,11 +160,29 @@ class _ConvertPageState extends State<ConvertPage> {
                               itemBuilder: (_, i) {
                                 final code = filtered[i];
                                 final custom = c.isCustom(code);
+                                final detail = currencyPickerSubtitle(
+                                  code,
+                                  query,
+                                );
+                                final String? subtitle;
+                                if (custom && detail.isEmpty) {
+                                  subtitle = 'Custom rate';
+                                } else if (custom) {
+                                  subtitle = 'Custom rate · $detail';
+                                } else if (detail.isNotEmpty) {
+                                  subtitle = detail;
+                                } else {
+                                  subtitle = null;
+                                }
                                 return ListTile(
                                   title: Text(currencyLabel(code)),
-                                  subtitle: custom
-                                      ? const Text('Custom rate')
-                                      : null,
+                                  subtitle: subtitle == null
+                                      ? null
+                                      : Text(
+                                          subtitle,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
                                   onTap: () => Navigator.pop(ctx, code),
                                 );
                               },
@@ -203,8 +250,7 @@ class _ConvertPageState extends State<ConvertPage> {
                 ),
                 decoration: InputDecoration(
                   labelText: 'Units per 1 $base',
-                  helperText:
-                      'How many units of this currency equal one $base',
+                  helperText: 'How many units of this currency equal one $base',
                   border: const OutlineInputBorder(),
                 ),
               ),
@@ -254,8 +300,7 @@ class _ConvertPageState extends State<ConvertPage> {
         actions: [
           IconButton(
             tooltip: 'Refresh rates',
-            onPressed:
-                c.loading ? null : () => c.refreshRates(force: true),
+            onPressed: c.loading ? null : () => c.refreshRates(force: true),
             icon: c.loading
                 ? const SizedBox(
                     width: 20,
@@ -329,8 +374,7 @@ class _ConvertPageState extends State<ConvertPage> {
                 final active = c.editingCode == code;
                 final fill = theme.colorScheme.surfaceContainerHighest
                     .withValues(alpha: active ? 0.85 : 0.45);
-                return Padding(
-                  key: ValueKey(code),
+                final row = Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: AnimatedContainer(
                     duration: Duration(milliseconds: reduceMotion ? 0 : 180),
@@ -404,9 +448,9 @@ class _ConvertPageState extends State<ConvertPage> {
                                 focusNode: focus,
                                 keyboardType:
                                     const TextInputType.numberWithOptions(
-                                  decimal: true,
-                                  signed: true,
-                                ),
+                                      decimal: true,
+                                      signed: true,
+                                    ),
                                 inputFormatters: [
                                   FilteringTextInputFormatter.allow(
                                     RegExp(r'[0-9+\-*/().,\s]'),
@@ -446,16 +490,37 @@ class _ConvertPageState extends State<ConvertPage> {
                                   _addCustomCurrency(existingCode: code),
                               icon: const Icon(Icons.edit_outlined),
                             ),
-                          if (c.currencies.length > 2)
-                            IconButton(
-                              tooltip: 'Remove',
-                              onPressed: () => c.removeCurrency(code),
-                              icon: const Icon(Icons.close),
-                            ),
                         ],
                       ),
                     ),
                   ),
+                );
+                if (c.currencies.length <= 2) {
+                  return KeyedSubtree(key: ValueKey(code), child: row);
+                }
+                return Dismissible(
+                  key: ValueKey(code),
+                  direction: DismissDirection.horizontal,
+                  resizeDuration: reduceMotion
+                      ? Duration.zero
+                      : const Duration(milliseconds: 300),
+                  movementDuration: reduceMotion
+                      ? Duration.zero
+                      : const Duration(milliseconds: 200),
+                  confirmDismiss: (_) async => c.currencies.length > 2,
+                  onDismissed: (_) {
+                    c.removeCurrency(code);
+                    _dropField(code);
+                  },
+                  background: _removeBackdrop(
+                    theme,
+                    AlignmentDirectional.centerStart,
+                  ),
+                  secondaryBackground: _removeBackdrop(
+                    theme,
+                    AlignmentDirectional.centerEnd,
+                  ),
+                  child: row,
                 );
               },
             ),

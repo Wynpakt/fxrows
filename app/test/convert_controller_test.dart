@@ -45,21 +45,24 @@ void main() {
   AppSettings settings() => AppSettings(secureMemory: secureMemory);
 
   group('ConvertController', () {
-    test('init does not fetch; refreshRates sets snapshot and amounts', () async {
-      final repo = _FakeRepo(next: RateSnapshot.dummy());
-      final c = ConvertController(repository: repo, settings: settings());
-      await c.init();
-      expect(repo.fetchCount, 0);
-      await c.refreshRates(force: false);
-      expect(repo.fetchCount, 1);
-      expect(repo.lastForceRefresh, isFalse);
-      expect(c.snapshot?.source, 'dummy');
-      expect(c.errorMessage, isNull);
-      expect(c.usingFallbackRates, isFalse);
-      expect(c.amounts['EUR'], 100);
-      expect(c.amounts['USD'], closeTo(113.77, 0.01));
-      c.dispose();
-    });
+    test(
+      'init does not fetch; refreshRates sets snapshot and amounts',
+      () async {
+        final repo = _FakeRepo(next: RateSnapshot.dummy());
+        final c = ConvertController(repository: repo, settings: settings());
+        await c.init();
+        expect(repo.fetchCount, 0);
+        await c.refreshRates(force: false);
+        expect(repo.fetchCount, 1);
+        expect(repo.lastForceRefresh, isFalse);
+        expect(c.snapshot?.source, 'dummy');
+        expect(c.errorMessage, isNull);
+        expect(c.usingFallbackRates, isFalse);
+        expect(c.amounts['EUR'], 100);
+        expect(c.amounts['USD'], closeTo(113.77, 0.01));
+        c.dispose();
+      },
+    );
 
     test('init applies disk cache without awaiting network', () async {
       final cached = RateSnapshot(
@@ -69,7 +72,13 @@ void main() {
         source: 'Frankfurter',
         attribution: 't',
         disclaimer: 't',
-        rates: const {'EUR': 1, 'USD': 1.2, 'GBP': 0.85, 'CHF': 0.93, 'JPY': 160},
+        rates: const {
+          'EUR': 1,
+          'USD': 1.2,
+          'GBP': 0.85,
+          'CHF': 0.93,
+          'JPY': 160,
+        },
       );
       final repo = _FakeRepo(
         cached: cached,
@@ -156,14 +165,65 @@ void main() {
       expect(c.currencies, before);
       c.dispose();
     });
+
+    test('applyNetworkCountry inserts that currency second', () async {
+      final repo = _FakeRepo(next: RateSnapshot.dummy());
+      final s = settings();
+      final c = ConvertController(repository: repo, settings: s);
+      await c.init();
+      await c.refreshRates();
+      await c.applyNetworkCountry('jp');
+      expect(c.currencies[1], 'JPY');
+      expect(c.amounts['JPY'], isNotNull);
+      expect(await s.networkCountryIso(), 'JP');
+      expect(c.currencies.where((code) => code == 'JPY').length, 1);
+      c.dispose();
+    });
+
+    test(
+      'removed network currency stays hidden until the country changes',
+      () async {
+        final repo = _FakeRepo(next: RateSnapshot.dummy());
+        final s = settings();
+        final c = ConvertController(repository: repo, settings: s);
+        await c.init();
+        await c.refreshRates();
+        await c.applyNetworkCountry('JP');
+        await c.removeCurrency('JPY');
+        expect(c.currencies, isNot(contains('JPY')));
+        c.dispose();
+
+        final again = ConvertController(repository: repo, settings: s);
+        await again.init();
+        await again.refreshRates();
+        await again.applyNetworkCountry('JP');
+        expect(again.currencies, isNot(contains('JPY')));
+
+        await again.applyNetworkCountry('US');
+        await again.applyNetworkCountry('JP');
+        expect(again.currencies, contains('JPY'));
+        again.dispose();
+      },
+    );
+
+    test(
+      'applyNetworkCountry skips a currency missing from the snapshot',
+      () async {
+        final repo = _FakeRepo(next: RateSnapshot.dummy());
+        final c = ConvertController(repository: repo, settings: settings());
+        await c.init();
+        await c.refreshRates();
+        final before = List<String>.of(c.currencies);
+        await c.applyNetworkCountry('CA');
+        expect(c.currencies, before);
+        c.dispose();
+      },
+    );
   });
 
   group('humanizeError', () {
     test('passes RatesException message', () {
-      expect(
-        ConvertController.humanizeError(RatesException('Nope')),
-        'Nope',
-      );
+      expect(ConvertController.humanizeError(RatesException('Nope')), 'Nope');
     });
   });
 }

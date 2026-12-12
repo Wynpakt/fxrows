@@ -247,7 +247,9 @@ Suggestions (Console labels change occasionally — choose the closest match):
 ```
 fxrows has no user accounts and ships without advertising or analytics SDKs.
 Preferences, cached rates, and optional API keys stay on the device (keys in
-platform secure storage). By default the app downloads rates from
+platform secure storage). On Android the app reads the mobile-network country
+code on the device (cellular MCC, not GPS) to show that currency; it is not
+uploaded. By default the app downloads rates from
 api.frankfurter.dev (may use Cloudflare; standard request metadata may apply).
 Advanced: ECB direct (ecb.europa.eu) or BYO ExchangeRate-API / Open Exchange
 Rates. UI fonts (IBM Plex) are bundled in the app binary. fxrows does not

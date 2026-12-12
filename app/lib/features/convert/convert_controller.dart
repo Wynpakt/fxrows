@@ -4,14 +4,13 @@ import '../../data/rates/rate_snapshot.dart';
 import '../../data/rates/rates_provider.dart';
 import '../../data/rates/rates_repository.dart';
 import '../settings/app_settings.dart';
+import 'currency_catalog.dart';
 import 'expression.dart';
 
 class ConvertController extends ChangeNotifier {
-  ConvertController({
-    RatesRepository? repository,
-    AppSettings? settings,
-  })  : _repository = repository ?? RatesRepository(),
-        _settings = settings ?? AppSettings();
+  ConvertController({RatesRepository? repository, AppSettings? settings})
+    : _repository = repository ?? RatesRepository(),
+      _settings = settings ?? AppSettings();
 
   final RatesRepository _repository;
   final AppSettings _settings;
@@ -24,9 +23,16 @@ class ConvertController extends ChangeNotifier {
   String? statusMessage;
   String? errorMessage;
   bool loading = false;
+
   /// True when showing [RateSnapshot.dummy] after a failed fetch with no cache.
   bool usingFallbackRates = false;
   RatesProviderId providerId = RatesProviderId.frankfurter;
+
+  /// ISO country of the current mobile network, once read.
+  String? _networkCountryIso;
+
+  /// User removed the currency for [_networkCountryIso]; do not put it back.
+  bool _networkCurrencySuppressed = false;
 
   bool isCustom(String code) => customRates.containsKey(code.toUpperCase());
 
@@ -121,26 +127,63 @@ class ConvertController extends ChangeNotifier {
     final pivotAmount = amounts[pivot] ?? 100;
     _recomputeFrom(pivot, pivotAmount);
     usingFallbackRates = false;
-    final customNote =
-        customRates.isEmpty ? '' : ' · ${customRates.length} custom';
+    final customNote = customRates.isEmpty
+        ? ''
+        : ' · ${customRates.length} custom';
     final cacheNote = fromNetwork ? '' : ' · cached';
     statusMessage =
         '${next.source} · as of ${next.asOf} · ${merged.rates.length} '
         'currencies$customNote$cacheNote';
+    _ensureNetworkCurrency();
+  }
+
+  /// Show the currency for the registered mobile-network country.
+  ///
+  /// [iso] is an ISO 3166-1 alpha-2 code from the cellular radio (MCC), not
+  /// GPS. A currency the user already removed stays hidden until the network
+  /// country changes. No-op when the code is unknown or the rate source does
+  /// not list that currency.
+  Future<void> applyNetworkCountry(String? iso) async {
+    final country = normalizeCountryIso(iso);
+    _networkCountryIso = country;
+    if (country == null) return;
+    final previous = await _settings.networkCountryIso();
+    if (previous != country) {
+      _networkCurrencySuppressed = false;
+      await _settings.setNetworkCountryIso(country);
+      await _settings.setNetworkCurrencySuppressed(false);
+    } else {
+      _networkCurrencySuppressed = await _settings.networkCurrencySuppressed();
+    }
+    _ensureNetworkCurrency();
+  }
+
+  void _ensureNetworkCurrency() {
+    if (_networkCurrencySuppressed) return;
+    final country = _networkCountryIso;
+    if (country == null) return;
+    final currency = currencyForCountry(country);
+    if (currency == null || currencies.contains(currency)) return;
+    _insertCurrency(currency, index: currencies.isEmpty ? 0 : 1);
   }
 
   void addCurrency(String code) {
+    _insertCurrency(code, index: currencies.length);
+  }
+
+  void _insertCurrency(String code, {required int index}) {
     final c = code.toUpperCase();
     final snap = snapshot;
     if (snap == null || !snap.rates.containsKey(c)) return;
     if (currencies.contains(c)) return;
-    currencies = [...currencies, c];
-    final pivot = currencies.first;
-    amounts[c] = snap.convert(
-      amount: amounts[pivot] ?? 0,
-      from: pivot,
-      to: c,
-    );
+    final pivot = currencies.isEmpty ? c : currencies.first;
+    final pivotAmount = amounts[pivot] ?? (pivot == c ? 100 : 0);
+    final next = List<String>.of(currencies);
+    next.insert(index.clamp(0, next.length), c);
+    currencies = next;
+    amounts[c] = pivot == c
+        ? pivotAmount
+        : snap.convert(amount: pivotAmount, from: pivot, to: c);
     _settings.setVisibleCurrencies(currencies);
     notifyListeners();
   }
@@ -196,19 +239,35 @@ class ConvertController extends ChangeNotifier {
     await _settings.removeCustomRate(c);
     customRates = await _settings.customRates();
     if (currencies.contains(c) && currencies.length > 2) {
-      currencies = [for (final x in currencies) if (x != c) x];
+      currencies = [
+        for (final x in currencies)
+          if (x != c) x,
+      ];
       amounts.remove(c);
       await _settings.setVisibleCurrencies(currencies);
     }
     await refreshRates(force: false);
   }
 
-  void removeCurrency(String code) {
+  /// Drops a row. The list update is synchronous; persistence finishes with
+  /// the returned future. Removing the mobile-network currency suppresses it
+  /// until that network country changes.
+  Future<void> removeCurrency(String code) async {
     if (currencies.length <= 2) return;
-    currencies = [for (final c in currencies) if (c != code) c];
+    final removed = code.toUpperCase();
+    currencies = [
+      for (final c in currencies)
+        if (c.toUpperCase() != removed) c,
+    ];
     amounts.remove(code);
-    _settings.setVisibleCurrencies(currencies);
+    amounts.remove(removed);
+    final suppress =
+        _networkCountryIso != null &&
+        currencyForCountry(_networkCountryIso!) == removed;
+    if (suppress) _networkCurrencySuppressed = true;
     notifyListeners();
+    await _settings.setVisibleCurrencies(currencies);
+    if (suppress) await _settings.setNetworkCurrencySuppressed(true);
   }
 
   /// Reorder visible currency rows. Does not recompute amounts.
